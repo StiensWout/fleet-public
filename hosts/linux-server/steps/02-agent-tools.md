@@ -9,7 +9,7 @@ Run as `agents` over SSH unless a step says otherwise.
 **Do:** as `operator`, install the missing ones. Take Node from a source that gives you a supported release, not from an old distribution package. T3 Code starts agents without a login shell, so everything has to be on the plain `PATH`:
 
 ```bash
-ssh agents@basalt 'command -v node pnpm gh'
+ssh agents@linux-server 'command -v node pnpm gh'
 ```
 
 **Verify:** that prints three paths.

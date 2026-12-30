@@ -36,21 +36,21 @@ EOF
 sudo sshd -t
 ```
 
-Use the private network's access rules to let only basalt reach port 22.
+Use the private network's access rules to let only the Linux server reach port 22.
 
 **Verify:** `sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|allowusers)'` prints `no`, `no` and `builder`.
 
-## 01.4 Install basalt's key
+## 01.4 Install the Linux server's key
 
-**Do:** put basalt's public key (its step 06.1) in `/Users/builder/.ssh/authorized_keys`, on one line that starts with `restrict,port-forwarding,pty`. The folder has mode `0700`, the file `0600`, both owned by `builder`.
+**Do:** put the Linux server's public key (its step 06.1) in `/Users/builder/.ssh/authorized_keys`, on one line that starts with `restrict,port-forwarding,pty`. The folder has mode `0700`, the file `0600`, both owned by `builder`.
 
-**Verify:** `ssh juniper true` works from basalt.
+**Verify:** `ssh mac-mini true` works from the Linux server.
 
 ## 01.5 Read out the host key
 
-**Do:** run this on the Mac itself, and give the output to the agent on basalt:
+**Do:** run this on the Mac itself, and give the output to the agent on the Linux server:
 ```bash
 cat /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-**Verify:** basalt's step 06.2 connects without asking to trust a key.
+**Verify:** the Linux server's step 06.2 connects without asking to trust a key.

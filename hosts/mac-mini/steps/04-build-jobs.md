@@ -14,7 +14,7 @@ Write a small wrapper, called `rig-mac-job` in this repository, that:
 
 **Verify:**
 ```bash
-ssh juniper 'rig-mac-job sh -c "exit 7"'; echo $?   # 7
+ssh mac-mini 'rig-mac-job sh -c "exit 7"'; echo $?   # 7
 ```
 Start two at once, and see the second one wait. Then work on the Mac yourself during a full build. If you notice it, the limit is too loose.
 
@@ -26,6 +26,6 @@ Several agents that each boot a simulator slow everything down and take each oth
 
 ## 04.3 Mirror, do not work
 
-Checkouts and commits stay on basalt. `rig-mac` copies the current checkout to the Mac, runs one command there and returns its output. A daily job removes copies that have not been used for a few days.
+Checkouts and commits stay on the Linux server. `rig-mac` copies the current checkout to the Mac, runs one command there and returns its output. A daily job removes copies that have not been used for a few days.
 
 **Verify:** `rig-mac run -- git status --short` prints the same on both machines.

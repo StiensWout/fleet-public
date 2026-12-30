@@ -15,9 +15,9 @@ sudo brew services start tailscale
 sudo tailscale up
 ```
 
-In the admin console, name it `juniper` and turn off key expiry.
+In the admin console, name it `mac-mini` and turn off key expiry.
 
-**Verify:** log out, and run `tailscale ping juniper` from basalt.
+**Verify:** log out, and run `tailscale ping mac-mini` from the Linux server.
 
 ## 02.2 Awake with the display off
 

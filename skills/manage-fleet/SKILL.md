@@ -20,11 +20,11 @@ hosts/<machine>/
 ````markdown
 ## 07.2 Install the health check
 
-**Check:** `cmp -s hosts/basalt/files/usr/local/sbin/healthcheck /usr/local/sbin/healthcheck` exits 0 → already done, skip to Verify.
+**Check:** `cmp -s hosts/linux-server/files/usr/local/sbin/healthcheck /usr/local/sbin/healthcheck` exits 0 → already done, skip to Verify.
 
 **Do:**
 ```bash
-sudo install -m 0755 hosts/basalt/files/usr/local/sbin/healthcheck /usr/local/sbin/healthcheck
+sudo install -m 0755 hosts/linux-server/files/usr/local/sbin/healthcheck /usr/local/sbin/healthcheck
 ```
 
 **Verify:** `sudo healthcheck` prints `healthy`.

@@ -2,11 +2,11 @@
 
 ## Roles
 
-**The server (basalt)** is the only machine that has to stay on. It runs T3 Code as a background service, so threads outlive any client. Repositories, worktrees and agent CLIs are all on it, and so are the provider logins. It also manages the other machines: agents work through their runbooks from here.
+**The Linux server** is the only machine that has to stay on. It runs T3 Code as a background service, so threads outlive any client. Repositories, worktrees and agent CLIs are all on it, and so are the provider logins. It also manages the other machines: agents work through their runbooks from here.
 
-**The Mac (juniper)** exists because Apple's tools only run on macOS. It is also your daily machine, so agents get a standard account without admin rights. T3 Code on the server lists the Mac as a *device host*, which puts its simulators in the Device panel. Source stays on the server and is mirrored to the Mac for each build.
+**The Mac mini** exists because Apple's tools only run on macOS. It is also your daily machine, so agents get a standard account without admin rights. T3 Code on the server lists the Mac as a *device host*, which puts its simulators in the Device panel. Source stays on the server and is mirrored to the Mac for each build.
 
-**The laptop (heron)** and phones are clients. They hold nothing the setup needs, so losing one costs a sign-in and no work.
+**The MacBook Air** and phones are clients. They hold nothing the setup needs, so losing one costs a sign-in and no work.
 
 ## Routes
 
@@ -26,7 +26,7 @@ flowchart LR
   connect --> t3
 ```
 
-T3 Code itself listens on the loopback address only. A proxy (`tailscale serve` in [the example](../hosts/basalt/steps/05-client-routes.md)) puts HTTPS in front of it, and no port is open to the internet.
+T3 Code itself listens on the loopback address only. A proxy (`tailscale serve` in [the example](../hosts/linux-server/steps/05-client-routes.md)) puts HTTPS in front of it, and no port is open to the internet.
 
 ## Where boat.dev fits
 
@@ -117,7 +117,7 @@ The [`manage-fleet`](../skills/manage-fleet/SKILL.md) skill has the exact form.
 Memory runs out before anything else does. Three layers help, from cheap to thorough:
 
 1. A queue for heavy commands. [`bin/rig-run`](../bin/rig-run) is a small one.
-2. A memory cap per agent session, so a runaway command ends itself and not its neighbours ([step 04.4](../hosts/basalt/steps/04-t3-code.md#044-cap-one-agent-session)).
+2. A memory cap per agent session, so a runaway command ends itself and not its neighbours ([step 04.4](../hosts/linux-server/steps/04-t3-code.md#044-cap-one-agent-session)).
 3. [boat.dev](#where-boatdev-fits) for whole suites, benchmarks and anything that starts the app.
 
 T3 Code also has `t3 service protect`, which makes the kernel kill the T3 Code server late when memory runs out.

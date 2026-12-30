@@ -1,11 +1,11 @@
-# juniper
+# Mac mini
 
-A desktop Mac that is also your daily machine. Agents build, test and screenshot Apple apps on it from [basalt](../basalt/RUNBOOK.md), in an account of their own, without interrupting you.
+This is also your daily machine. Agents build, test and screenshot Apple apps on it from [the Linux server](../linux-server/RUNBOOK.md), in an account of their own, without interrupting you.
 
 ## Target state
 
 - FileVault on, and your account as the only admin
-- A standard `builder` account without admin rights, reachable by SSH key from basalt only
+- A standard `builder` account without admin rights, reachable by SSH key from the Linux server only
 - On the private network from startup, before anyone logs in
 - Awake while the display sleeps
 - Xcode installed, license accepted, and one simulator of each kind you test on

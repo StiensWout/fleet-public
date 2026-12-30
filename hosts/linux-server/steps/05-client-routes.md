@@ -29,7 +29,7 @@ T3 Connect reaches the server through a relay when the private network does not 
 
 **Do:** as `agents`, make one link per device and route. Give it a short life and a label you will recognize when you revoke it.
 ```bash
-t3 auth pairing create --base-url https://<the address from 05.1> --ttl 15m --label "heron private network"
+t3 auth pairing create --base-url https://<the address from 05.1> --ttl 15m --label "MacBook Air, Tailscale"
 ```
 
 **You:** open the link on that device. In T3 Code's connection settings, put the private network above T3 Connect.

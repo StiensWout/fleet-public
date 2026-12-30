@@ -2,13 +2,13 @@
 
 This is how I run [T3 Code](https://github.com/pingdotgg/t3code) across my machines. Coding agents do most of the work, and I make the decisions.
 
-**Adapt it, don't copy it.** My real setup is private, so this is a trimmed version with made-up machine names, and some details differ from what I run. I haven't run these runbooks from start to finish in this form, so read a step before you let an agent loose on it. Take what's useful and change the rest.
+**Adapt it, don't copy it.** My real setup is private, so this is a trimmed version. The user names, host names and some details differ from what I run. I haven't run these runbooks from start to finish in this form, so read a step before you let an agent loose on it. Take what's useful and change the rest.
 
 ## The idea in one minute
 
 - **One Linux server is always on and runs everything.** T3 Code, the agents, my repositories and the worktrees all live there. I can close my laptop and the work goes on.
 - **My other devices are just clients.** They open T3 Code on the server over Tailscale, at home or away. They have no provider logins and no checkouts.
-- **My Mac helps out with Apple work.** Agents on the server reach it over SSH for Xcode builds and simulators. They have their own account there, so they stay out of my way.
+- **My Mac mini helps out with Apple work.** Agents on the server reach it over SSH for Xcode builds and simulators. They have their own account there, so they stay out of my way.
 - **The heavy and risky work goes to [boat.dev](https://boat.dev).** Whole test suites, benchmarks, running the app, and code from people I don't know all get a cloud VM there. Only the results, logs and screenshots come back, so none of it can take my server down.
 - **Every machine has a runbook.** Each step has a check, an action and a verification, so an agent can work through it and safely start again.
 - **Skills hold the way I like to work.** Every agent gets the same instructions and skills from one repository, whichever provider it comes from.
@@ -17,11 +17,11 @@ This is how I run [T3 Code](https://github.com/pingdotgg/t3code) across my machi
 ```mermaid
 flowchart LR
   subgraph clients [Clients]
-    heron[heron<br/>laptop]
-    phone[phone]
-    juniperUser[juniper<br/>my own account]
+    air[MacBook Air]
+    phone[Phone]
+    mini[Mac mini<br/>my own account]
   end
-  subgraph server [basalt, Linux server]
+  subgraph server [Linux server]
     t3[T3 Code]
     captain[Captain thread]
     tasks[Task threads<br/>one worktree each]
@@ -29,8 +29,8 @@ flowchart LR
     t3 --> captain --> tasks
     t3 --> factory
   end
-  subgraph mac [juniper, Mac]
-    builder[builder account<br/>Xcode and simulators]
+  subgraph mac [Mac mini]
+    builder[Agent account<br/>Xcode and simulators]
   end
   subgraph boat [boat.dev, cloud VMs]
     untrusted[VM without my logins<br/>code from strangers]
@@ -62,13 +62,11 @@ I'm in it at the start and at the end. In between, I only hear from an agent whe
 
 ## The machines
 
-The names are made up, the roles are real.
-
-| Name | What it is | Job |
-| --- | --- | --- |
-| [basalt](hosts/basalt/RUNBOOK.md) | Linux server | Runs T3 Code and every agent, and manages the others |
-| [juniper](hosts/juniper/RUNBOOK.md) | Desktop Mac, also my daily machine | Agents build and test Apple apps on it, in their own account |
-| [heron](hosts/heron/RUNBOOK.md) | Laptop | Client only, agents never touch it |
+| Machine | Job |
+| --- | --- |
+| [Linux server](hosts/linux-server/RUNBOOK.md) | Always on. Runs T3 Code and every agent, and manages the others |
+| [Mac mini](hosts/mac-mini/RUNBOOK.md) | My daily machine. Agents build and test Apple apps on it, in their own account |
+| [MacBook Air](hosts/macbook-air/RUNBOOK.md) | A client. Agents never touch it |
 
 ## Where to start
 

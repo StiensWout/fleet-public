@@ -9,7 +9,7 @@ Write one script that prints a line per problem and nothing when all is well. Ru
 - free disk space and memory, and failed systemd units
 - T3 Code answers on its port
 - each agent CLI is still signed in
-- juniper answers over SSH
+- The Mac mini answers over SSH
 - the last backup is less than a day old
 - installed files still match this repository
 

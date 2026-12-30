@@ -16,9 +16,9 @@ sudo loginctl enable-linger agents   # its services run while nobody is logged i
 
 ## 01.2 Join the private network
 
-**You:** install Tailscale from its own documentation, run `sudo tailscale up`, sign in, name the machine `basalt` and turn off key expiry for it.
+**You:** install Tailscale from its own documentation, run `sudo tailscale up`, sign in, name the machine `linux-server` and turn off key expiry for it.
 
-**Verify:** `tailscale ping basalt` answers from another of your devices.
+**Verify:** `tailscale ping linux-server` answers from another of your devices.
 
 ## 01.3 SSH by key only
 
@@ -28,7 +28,7 @@ sudo loginctl enable-linger agents   # its services run while nobody is logged i
 
 **Do:**
 ```bash
-sudo tee /etc/ssh/sshd_config.d/00-basalt.conf >/dev/null <<'EOF'
+sudo tee /etc/ssh/sshd_config.d/00-linux-server.conf >/dev/null <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 PermitRootLogin no
@@ -37,7 +37,7 @@ EOF
 sudo sshd -t && sudo systemctl reload ssh
 ```
 
-**Verify:** a new key login works, and `ssh -o PubkeyAuthentication=no operator@basalt true` is refused.
+**Verify:** a new key login works, and `ssh -o PubkeyAuthentication=no operator@linux-server true` is refused.
 
 ## 01.4 Firewall
 
@@ -52,4 +52,4 @@ sudo ufw enable
 
 Limit further who can reach what in the private network's own access rules.
 
-**Verify:** `ssh operator@basalt true` works over the private network, and the machine's other addresses do not answer on port 22.
+**Verify:** `ssh operator@linux-server true` works over the private network, and the machine's other addresses do not answer on port 22.

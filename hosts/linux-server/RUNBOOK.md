@@ -1,6 +1,6 @@
-# basalt
+# Linux server
 
-An example Linux server that runs T3 Code and every agent, and manages the other machines. The commands assume Ubuntu Server LTS with systemd.
+It runs T3 Code and every agent, and manages the other machines. The commands assume Ubuntu Server LTS with systemd.
 
 ## Target state
 
@@ -11,7 +11,7 @@ An example Linux server that runs T3 Code and every agent, and manages the other
 - T3 Code as a background service of `agents`, on the loopback address, restarted when it crashes
 - A memory limit per agent session, and a queue for heavy commands
 - HTTPS access for your own devices, with nothing open to the internet
-- juniper registered as a device host
+- The Mac mini registered as a device host
 - Health checks, backups with a tested restore, and automatic worktree cleanup
 
 ## Steps
