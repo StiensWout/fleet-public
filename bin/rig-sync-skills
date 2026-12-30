@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Copy this repository's skills and agents file to every agent.
+
+  rig-sync-skills           install, update and remove
+  rig-sync-skills --check   show the differences, change nothing, exit 1 if any
+  rig-sync-skills --adopt   also replace files and skills it did not install
+
+It removes only what it installed itself. Whatever it replaces or removes moves
+to a dated backup folder under ~/.local/state/rig-sync-skills.
+"""
+
+import argparse
+import filecmp
+import json
+import shutil
+import sys
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+HOME = Path.home()
+STATE = HOME / ".local/state/rig-sync-skills"
+
+# Add the folders and files of your other agents here.
+SKILL_DIRS = [HOME / ".claude/skills", HOME / ".codex/skills"]
+AGENTS_FILES = [HOME / ".claude/CLAUDE.md", HOME / ".codex/AGENTS.md"]
+
+
+def same(source, target):
+    if source.is_file() or target.is_file():
+        return source.is_file() and target.is_file() and filecmp.cmp(source, target, shallow=False)
+    if not target.is_dir():
+        return False
+    names = {path.name for path in source.iterdir()}
+    return names == {path.name for path in target.iterdir()} and all(
+        same(source / name, target / name) for name in names
+    )
+
+
+def wanted():
+    skills = sorted(path.parent for path in (REPO / "skills").glob("*/SKILL.md"))
+    items = {folder / skill.name: skill for folder in SKILL_DIRS for skill in skills}
+    agents = REPO / "corefiles/AGENTS.md"
+    if agents.is_file():
+        items.update({target: agents for target in AGENTS_FILES})
+    else:
+        print("no corefiles/AGENTS.md yet: leaving the agents files alone")
+    return items
+
+
+def set_aside(target, backup):
+    place = backup / target.relative_to(HOME)
+    place.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(target, place)
+
+
+def install(source, target, backup):
+    new = target.with_name(f".{target.name}.new")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if new.is_dir():
+        shutil.rmtree(new)
+    if source.is_dir():
+        shutil.copytree(source, new)
+    else:
+        shutil.copyfile(source, new)
+    if target.exists() or target.is_symlink():
+        set_aside(target, backup)
+    new.rename(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--adopt", action="store_true")
+    options = parser.parse_args()
+
+    manifest = STATE / "installed.json"
+    owned = set(json.loads(manifest.read_text())) if manifest.exists() else set()
+    items = wanted()
+    changed = [target for target, source in items.items() if not same(source, target)]
+    # Without an agents file in the repository, the installed ones stay.
+    kept = {str(path) for path in AGENTS_FILES}
+    gone = [Path(name) for name in sorted(owned - {str(path) for path in items} - kept)]
+    gone = [path for path in gone if path.exists()]
+    foreign = [path for path in changed if path.exists() and str(path) not in owned]
+
+    for path in changed:
+        print(("not ours " if path in foreign else "update   ") + str(path))
+    for path in gone:
+        print(f"remove   {path}")
+    if options.check:
+        print(f"{len(changed) + len(gone)} differences")
+        return 1 if changed or gone else 0
+    if foreign and not options.adopt:
+        print("Nothing changed. Look at the 'not ours' lines, then use --adopt.", file=sys.stderr)
+        return 1
+
+    backup = STATE / "backup" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    STATE.mkdir(parents=True, exist_ok=True)
+    # Recorded first, so that a run that stops halfway still knows what is its own.
+    manifest.write_text(json.dumps(sorted(owned | {str(path) for path in items}), indent=2) + "\n")
+    for path in changed:
+        install(items[path], path, backup)
+    for path in gone:
+        set_aside(path, backup)
+    left = {str(path) for path in items} | (owned & kept)
+    manifest.write_text(json.dumps(sorted(left), indent=2) + "\n")
+    print(f"{len(changed)} updated, {len(gone)} removed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# rig-run: a small queue for heavy commands.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+rig-run [--status] -- COMMAND [ARG...]
+
+Waits for a free slot and enough free memory, then runs COMMAND. Its output
+and exit status are COMMAND's own.
+
+  --status   show which slots are taken
+
+Environment:
+  RIG_RUN_SLOTS         commands at once (2)
+  RIG_RUN_MIN_FREE_GB   free memory needed before a command starts (4)
+  RIG_RUN_MEMORY_MAX    limit per command, such as 12G (none). Needs systemd
+  RIG_RUN_STATE         folder for the locks (~/.local/state/rig-run)
+
+It takes turns, nothing more. It is no sandbox: never run someone else's code
+through it.
+EOF
+}
+
+slots=${RIG_RUN_SLOTS:-2}
+min_free=${RIG_RUN_MIN_FREE_GB:-4}
+limit=${RIG_RUN_MEMORY_MAX:-}
+state=${RIG_RUN_STATE:-$HOME/.local/state/rig-run}
+[[ $slots =~ ^[1-9][0-9]*$ ]] || { echo "rig-run: RIG_RUN_SLOTS must be a whole number above 0" >&2; exit 2; }
+[[ $min_free =~ ^[0-9]+$ ]] || { echo "rig-run: RIG_RUN_MIN_FREE_GB must be a whole number" >&2; exit 2; }
+
+case ${1:-} in
+  -h | --help) usage; exit 0 ;;
+  --status)
+    for ((i = 1; i <= slots; i++)); do
+      if [[ ! -e $state/slot-$i ]] || flock -n "$state/slot-$i" true; then
+        echo "slot $i: free"
+      else
+        echo "slot $i: $(cat "$state/slot-$i.owner" 2>/dev/null || echo taken)"
+      fi
+    done
+    exit 0
+    ;;
+  --) shift ;;
+  *) usage >&2; exit 2 ;;
+esac
+(($# > 0)) || { usage >&2; exit 2; }
+
+# A command inside a queued command already has a slot. Waiting would deadlock.
+[[ -z ${RIG_RUN_ACTIVE:-} ]] || exec "$@"
+
+free_gb() { awk '/^MemAvailable:/ { print int($2 / 1048576) }' /proc/meminfo; }
+
+mkdir -p "$state"
+said=
+while :; do
+  if (($(free_gb) >= min_free)); then
+    for ((i = 1; i <= slots; i++)); do
+      # The lock belongs to the open file, so it ends with the command, also after a crash.
+      exec {slot}>>"$state/slot-$i"
+      if flock -n "$slot"; then break 2; fi
+      exec {slot}>&-
+    done
+  fi
+  [[ -n $said ]] || { echo "rig-run: waiting for a free slot or memory" >&2; said=1; }
+  sleep 1
+done
+
+# The program's name only: arguments can hold secrets.
+echo "${1##*/} (pid $$, since $(date +%H:%M))" >"$state/slot-$i.owner"
+export RIG_RUN_ACTIVE=1
+if [[ -n $limit ]]; then
+  exec systemd-run --user --scope --quiet -p "MemoryMax=$limit" -- "$@"
+fi
+exec "$@"

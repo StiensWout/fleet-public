@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Look for secrets and private details in a Git repository before you publish it.
+
+  rig-public-check [--deny FILE] [REPOSITORY]
+
+Reads every file in every commit, every commit message and every author, not
+only the current files. Prints each hit without the matched text, and exits 1
+when there are any.
+
+--deny names a file with one private word per line: real host names, domains,
+people, serial numbers. Keep that file out of the repository. The default is
+.local/denylist.txt when it exists.
+
+It complements a secret scanner such as gitleaks. It does not replace reading
+the files yourself.
+"""
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RULES = {
+    "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY",
+    "token": r"\b(gh[pousr]_\w{20,}|github_pat_\w{20,}|sk-[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,}|tskey-[\w-]{10,}|eyJ[\w-]{10,}\.[\w-]{10,})",
+    "assigned secret": r"(?i)\b[\w-]*(password|passwd|secret|token|api_?key)[\w-]*[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9+/_-]{16,}",
+    "credentials in a URL": r"://[^/\s:@]+:[^/\s@]+@",
+    "SSH public key": r"\bssh-(ed25519|rsa) AAAA",
+    "SSH fingerprint": r"SHA256:[A-Za-z0-9+/]{43}",
+    "IPv4 address": r"(?<![\d.])(?!127\.0\.0\.1(?!\d)|0\.0\.0\.0(?!\d))(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])",
+    "IPv6 address": r"(?i)(?<![\w:])(?:f[cd][0-9a-f]{2}|fe80|2[0-9a-f]{3}):[0-9a-f:]*:[0-9a-f:]*",
+    "MAC address": r"(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b",
+    "local or tailnet name": r"(?i)\b[\w-]+\.(?:local|lan|home\.arpa)\b(?!/)|\b[\w-]+\.ts\.net\b",
+    "UUID": r"(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b",
+    "email address": r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b",
+}
+# Addresses that are public on purpose.
+PUBLIC_EMAIL = re.compile(r"[\w.+-]+@users\.noreply\.github\.com|noreply@[\w.-]+")
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True).stdout
+
+
+def texts(repo):
+    seen = set()
+    for commit in git(repo, "rev-list", "--all").decode().split():
+        yield f"commit {commit[:9]}", git(repo, "show", "-s", "--format=%an <%ae>%n%cn <%ce>%n%B", commit)
+        for entry in git(repo, "ls-tree", "-r", "-z", commit).split(b"\0"):
+            if not entry:
+                continue
+            details, name = entry.split(b"\t", 1)
+            _, kind, blob = details.decode().split()
+            if kind == "blob" and (blob, name) not in seen:
+                seen.add((blob, name))
+                path = name.decode(errors="replace")
+                yield f"file name {path}", name
+                yield f"{commit[:9]}:{path}", git(repo, "cat-file", "blob", blob)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("repository", nargs="?", default=".")
+    parser.add_argument("--deny", type=Path)
+    options = parser.parse_args()
+
+    rules = {name: re.compile(pattern) for name, pattern in RULES.items()}
+    default = Path(options.repository) / ".local/denylist.txt"
+    deny = options.deny or (default if default.exists() else None)
+    words = [word.strip() for word in deny.read_text().splitlines() if word.strip()] if deny else []
+    for number, word in enumerate(words, 1):
+        rules[f"denylist line {number}"] = re.compile(rf"(?i)(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])")
+
+    hits = scanned = 0
+    for where, data in texts(options.repository):
+        scanned += 1
+        for line, text in enumerate(data.decode(errors="replace").splitlines(), 1):
+            text = PUBLIC_EMAIL.sub("", text)
+            for name, rule in rules.items():
+                if rule.search(text):
+                    hits += 1
+                    print(f"{where}:{line}: {name}")
+    print(f"{scanned} texts, {len(rules)} rules ({len(words)} from the denylist), {hits} hits")
+    return 1 if hits or not scanned else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
