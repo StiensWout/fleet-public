@@ -72,7 +72,7 @@ I'm in it at the start and at the end. In between, I only hear from an agent whe
 
 1. [How the machines fit together](docs/architecture.md): roles, routes, trust boundaries and why.
 2. [Orchestration](docs/orchestration.md): the Captain, delegated threads, and how work comes back.
-3. [The factory](docs/factory.md): unattended work with T3 Code workflows.
+3. [The factory](docs/factory.md): unattended work with T3 Code workflows, and [examples you can start from](examples/workflows/README.md).
 4. [How to add a machine](HOW_TO_ADD_A_MACHINE.md): the short runbook for anything new.
 5. [Skills](skills/README.md) and an [example agents file](examples/AGENTS.example.md).
 
@@ -83,7 +83,7 @@ I'm in it at the start and at the end. In between, I only hear from an agent whe
 | `docs/` | The concepts |
 | `hosts/<machine>/` | A runbook per machine: target state, steps and status |
 | `skills/` | The skills all my agents get |
-| `examples/` | An agents file, a project table and a machine log to adapt |
+| `examples/` | [Workflows](examples/workflows/README.md), an agents file and a machine log to adapt |
 | `bin/` | Three small helpers that work as they are |
 | `tests/` | Tests for those helpers |
 

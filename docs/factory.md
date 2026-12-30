@@ -1,6 +1,6 @@
 # The factory
 
-"Factory" is only a name for work that runs on [T3 Code workflows](https://github.com/pingdotgg/t3code/blob/main/docs/user/workflows.md) instead of in a thread you follow. You give it a request, it goes through fixed steps, and it comes back with a result, a question or a reason why it stopped. This page describes what those workflows do, not anyone's own pipeline.
+"Factory" is only a name for work that runs on [T3 Code workflows](https://github.com/pingdotgg/t3code/blob/main/docs/user/workflows.md) instead of in a thread you follow. You give it a request, it goes through fixed steps, and it comes back with a result, a question or a reason why it stopped. This page explains how those workflows behave. [Trimmed versions of mine](../examples/workflows/README.md) are in the examples.
 
 Workflows are a Labs feature. Turn them on under **Settings → Labs → Workflows** on the server that runs them.
 
@@ -85,4 +85,4 @@ A code step that fails is tried again by itself. An agent step that fails or run
 - Follow a project's contribution rules before a workflow files anything there, limit how much is open at once, and say that an agent wrote it.
 - Start with two or three steps and a question at the end. Remove the question once you keep agreeing with the results.
 
-The easiest way to write one is to give your agent T3 Code's own [`t3-workflows` skill](https://github.com/pingdotgg/t3code/blob/main/skills/t3-workflows/SKILL.md) and describe what you want.
+To start from something that works, take one of the [example workflows](../examples/workflows/README.md). To write your own, the easiest way is to give your agent T3 Code's own [`t3-workflows` skill](https://github.com/pingdotgg/t3code/blob/main/skills/t3-workflows/SKILL.md) and describe what you want.
