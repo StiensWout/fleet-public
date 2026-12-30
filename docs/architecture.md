@@ -15,6 +15,17 @@ A client can hold several routes to the same T3 Code environment and uses the fi
 1. A private network such as Tailscale, which works at home and away.
 2. T3 Connect as a fallback, when the private network is down or not installed.
 
+```mermaid
+flowchart LR
+  client[Client] --> q{Tailscale<br/>reachable?}
+  q -- yes --> serve[tailscale serve<br/>HTTPS]
+  q -- no --> connect[T3 Connect<br/>relay]
+  subgraph server [Server]
+    serve --> t3[T3 Code<br/>loopback only]
+  end
+  connect --> t3
+```
+
 T3 Code itself listens on the loopback address only. A proxy (`tailscale serve` in [the example](../hosts/basalt/steps/05-client-routes.md)) puts HTTPS in front of it, and no port is open to the internet.
 
 ## Where boat.dev fits
@@ -27,6 +38,20 @@ T3 Code itself listens on the loopback address only. A proxy (`tailscale serve` 
 | Whole test suites, benchmarks, running the app for a screenshot | A boat.dev VM |
 | Installing or running someone else's code | A boat.dev VM without your logins |
 | Xcode and iOS simulators | The Mac |
+
+The same choice as a chart:
+
+```mermaid
+flowchart TD
+  start([An agent wants to run something]) --> whose{Who wrote<br/>the code?}
+  whose -- a stranger --> untrusted[boat.dev VM<br/>without logins]
+  whose -- us --> apple{Needs macOS?}
+  apple -- yes --> mac[The Mac<br/>one build at a time]
+  apple -- no --> size{How heavy?}
+  size -- a few tests --> direct[The server<br/>right away]
+  size -- a build --> queue[The server<br/>through rig-run]
+  size -- full suite, benchmark<br/>or the app itself --> trusted[boat.dev VM]
+```
 
 The agent stays on the server and sends only a command to the VM. The code goes there, and results, logs and screenshots come back. For a single command:
 
@@ -67,6 +92,25 @@ your-secret-command get example-upload-token | sudo tee /etc/example/upload.env 
 ```
 
 That way the value never reaches the terminal, the shell history, a log or a commit. When only a person can provide a value, T3 Code can ask for it in a private card instead of the chat.
+
+## How a runbook works
+
+Every step has the same shape, so an agent can stop halfway and start again without doing anything twice.
+
+```mermaid
+flowchart LR
+  read[Read the runbook<br/>and the log] --> check{Check:<br/>already done?}
+  check -- no --> do[Do]
+  do --> verify{Verify:<br/>does it work?}
+  check -- yes --> verify
+  verify -- yes --> log[Log it]
+  log --> next[Next step]
+  next --> check
+  verify -- no --> cause[Stop and<br/>fix the cause]
+  cause --> check
+```
+
+The [`manage-fleet`](../skills/manage-fleet/SKILL.md) skill has the exact form.
 
 ## What limits how much runs at once
 

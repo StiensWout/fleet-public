@@ -43,6 +43,23 @@ flowchart LR
   factory --> trusted
 ```
 
+## One task, from start to finish
+
+```mermaid
+flowchart TD
+  ask([I ask for something]) --> captain[Captain writes a brief]
+  captain --> build[Task thread builds and tests<br/>in its own worktree]
+  build --> review[A model from another provider reviews it]
+  review -- real problems --> fix[Fix them once]
+  review -- nothing serious --> pr[Open pull request]
+  fix --> pr
+  pr --> me{My call}
+  me -- change it --> build
+  me -- merge --> done([Done])
+```
+
+I'm in it at the start and at the end. In between, I only hear from an agent when it needs a decision.
+
 ## The machines
 
 The names are made up, the roles are real.

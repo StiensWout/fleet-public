@@ -7,6 +7,17 @@ First decide which kind it is:
 - **Client:** you use T3 Code from it. Agents never touch it. Do steps 1 to 4 and 7.
 - **Worker:** agents run jobs on it over SSH. Do all steps except 4, unless you also use it yourself.
 
+```mermaid
+flowchart LR
+  new([New machine]) --> base[Name it, encrypt it,<br/>join Tailscale<br/>steps 1 to 3]
+  base --> kind{Will agents<br/>work on it?}
+  kind -- no, a client --> pair[Pair T3 Code<br/>step 4]
+  kind -- yes, a worker --> acct[Agent account and<br/>SSH key<br/>steps 5 and 6]
+  pair --> check[No provider logins<br/>step 7]
+  acct --> check
+  check --> log[Write it down<br/>step 8]
+```
+
 ## Target state
 
 - A short, stable name, the same in the operating system, on the private network and in this repository.

@@ -22,6 +22,20 @@ A skill is a folder with a `SKILL.md`. An agent sees its name and description in
 
 Commands that start with `rig-` are explained in [docs/helpers.md](../docs/helpers.md). Most of them are yours to write.
 
+How a skill gets from this repository into an agent's work:
+
+```mermaid
+flowchart LR
+  edit[Edit a skill<br/>in Git] --> sync[rig-sync-skills]
+  sync --> claude[Claude's folder]
+  sync --> codex[Codex's folder]
+  claude --> thread[New thread sees<br/>name and description]
+  codex --> thread
+  thread --> match{Task matches?}
+  match -- yes --> read[Reads the whole skill]
+  match -- no --> skip[Costs almost nothing]
+```
+
 ## What makes a skill earn its place
 
 - **The description says when to use it, and when not to.** It is the only part an agent always sees.

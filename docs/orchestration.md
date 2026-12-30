@@ -11,6 +11,19 @@ The goal is that you can hand over five things in five minutes, walk away, and c
 | Delegate or subagent | A task thread | One bounded job for its parent: a review, a search, a fix |
 | Workflow run | You or a schedule | Fixed steps with agents inside some of them. See [the factory](factory.md) |
 
+```mermaid
+flowchart TD
+  you([You]) --> captain[Captain]
+  you -- small change --> direct[Task thread]
+  you -- unattended work --> run[Workflow run]
+  captain --> a[Task thread<br/>feature]
+  captain --> b[Task thread<br/>research]
+  a --> r1[Reviewer]
+  a --> r2[Fixer]
+  b --> s1[Search]
+  run --> steps[Agent steps<br/>and code steps]
+```
+
 Use the lightest kind that works. For one small change, skip the Captain and open a thread.
 
 ## The Captain
@@ -51,6 +64,22 @@ sequenceDiagram
 - **Return:** link, commit, evidence and remaining risks.
 - **Role:** "You are a task thread, not a Captain", so that it does the work itself.
 
+## Who answers a question
+
+A question goes up one level at a time and stops at the first one who can really answer it.
+
+```mermaid
+flowchart LR
+  helper[Subagent<br/>is stuck] --> task{Task thread<br/>knows?}
+  task -- yes --> back[Answer goes back,<br/>work goes on]
+  task -- no --> captain{Captain can<br/>check the facts?}
+  captain -- yes --> back
+  captain -- no, or it needs<br/>permission --> you[You decide]
+  you --> back
+```
+
+A yes for a deletion, a credential, live data or a restart always comes from you.
+
 ## Waiting
 
 Never let an agent wait in a `sleep` loop. It uses up tokens and blocks the thread. T3 Code can wake a thread when a delegate finishes, when a watched pull request changes, or when background work ends. The agent starts the work, asks to be woken, and ends its turn.
@@ -68,8 +97,31 @@ Short commands with a fixed meaning save a lot of explaining:
 - **"Full send"**: finish it, review it, file it and merge it once the merge gate holds.
 - **"Full stop"**: the same work, but end with an open pull request that a person merges.
 
+```mermaid
+flowchart LR
+  work[Build, prove,<br/>review, fix] --> file[Open the<br/>pull request]
+  file --> word{What did<br/>you say?}
+  word -- full stop --> open([Stays open,<br/>you merge])
+  word -- neither --> ask([Asks you])
+  word -- full send --> gate{Merge gate<br/>holds?}
+  gate -- yes --> merged([Merged])
+  gate -- no --> repair[Fix or wait]
+  repair --> gate
+```
+
 Their exact meaning is in [the delivery reference](../skills/pr-lead/references/delivery.md).
 
 ## Cleaning up
 
 Finished threads get *settled*, which hides them and lets T3 Code remove their worktrees by your storage rules. Settle a thread only when its run has ended, nobody waits on it, and its worktree holds no uncommitted or unpushed work.
+
+```mermaid
+flowchart LR
+  a{Run ended?} -- yes --> b{Anyone waiting<br/>on it?}
+  b -- no --> c{Unsaved or<br/>unpushed work?}
+  c -- no --> settle[Settle it]
+  settle --> clean[T3 Code removes<br/>the worktree later]
+  a -- no --> keep[Leave it open]
+  b -- yes --> keep
+  c -- yes --> keep
+```

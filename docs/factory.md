@@ -27,15 +27,39 @@ A workflow is a TypeScript file in `~/.t3/workflows/`. It chains steps, and T3 C
 
 ```mermaid
 flowchart LR
-  A[Trigger<br/>new issue] --> B[Agent<br/>write a failing test]
-  B --> C[Code<br/>it fails on main]
-  C --> D[Agent<br/>fix it]
-  D --> E[Code<br/>it passes now]
-  E --> F[Agent<br/>review the diff]
-  F --> G[Question<br/>file it?]
+  subgraph prove [1. Prove the bug]
+    direction TB
+    A[Trigger: new issue] --> B[Agent: write a failing test]
+    B --> C[Code: it fails on main]
+  end
+  subgraph repair [2. Fix it]
+    direction TB
+    D[Agent: fix it] --> E[Code: the test passes now]
+  end
+  subgraph decide [3. Decide]
+    direction TB
+    F[Agent: review the diff] --> G[Question: file it?]
+  end
+  prove --> repair --> decide
 ```
 
 The agents write, and the code steps check them. An agent never approves its own work, and a person decides before anything leaves the server. The same shape fits other work with a clear finish line, such as a search for bugs in one area, or a speedup that a benchmark can confirm.
+
+## The life of a run
+
+```mermaid
+flowchart LR
+  start([Started]) --> running[Running]
+  running -- asks a question --> waiting[Waiting]
+  waiting -- you answer --> running
+  running -- agent step fails --> paused[Paused]
+  paused -- you resume it --> running
+  running -- all steps done --> completed([Completed])
+  running -- ends early,<br/>with a reason --> stopped([Stopped])
+  running -- you cancel it --> cancelled([Cancelled])
+```
+
+A server restart is not in this picture on purpose. The run picks up after its last finished step.
 
 ## Follow a run
 

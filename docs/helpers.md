@@ -12,6 +12,21 @@ Skills are short because the details sit in commands. An agent that can call `ri
 
 Each one prints its options with `--help`.
 
+How `rig-run` lets commands take turns:
+
+```mermaid
+flowchart LR
+  cmd([rig-run -- pnpm test]) --> nested{Already inside<br/>a queued command?}
+  nested -- yes --> run[Run it]
+  nested -- no --> mem{Enough free<br/>memory?}
+  mem -- yes --> slot{Slot free?}
+  slot -- yes --> run
+  mem -- no --> wait[Wait a second]
+  slot -- no --> wait
+  wait --> mem
+  run --> exit([Same exit status,<br/>slot is free again])
+```
+
 ## Not included
 
 The skills name these. They depend on your hardware and services, so here is what each one has to do. The names are examples.
