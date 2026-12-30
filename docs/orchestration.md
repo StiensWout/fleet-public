@@ -1,0 +1,75 @@
+# Orchestration
+
+The goal is that you can hand over five things in five minutes, walk away, and come back to answers instead of a pile of half-read threads.
+
+## Kinds of threads
+
+| Kind | Who starts it | Purpose |
+| --- | --- | --- |
+| Captain (`CPTN`) | You, once per project | Holds the overview. Plans, delegates and reports. Edits nothing |
+| Task thread | The Captain, or you | One task in one worktree. Shows up in the project's group |
+| Delegate or subagent | A task thread | One bounded job for its parent: a review, a search, a fix |
+| Workflow run | You or a schedule | Fixed steps with agents inside some of them. See [the factory](factory.md) |
+
+Use the lightest kind that works. For one small change, skip the Captain and open a thread.
+
+## The Captain
+
+A Captain is an ordinary top-level T3 Code thread titled `CPTN`. Agents recognize the role from the title and load the [`project-captain`](../skills/project-captain/SKILL.md) skill. Three rules make it work:
+
+1. **It never edits.** A coordinator that starts fixing things fills its context with details and loses the overview.
+2. **It gives every task a complete brief.** The new thread knows nothing except what the brief says.
+3. **It protects your attention.** Task threads write to it only for a decision, a blocker, something ready to test, or the final result.
+
+A Captain's context fills up in time. Because the facts live in Git, pull requests and the task threads, you can settle it and start a new `CPTN` that reads itself in.
+
+## Life of a task
+
+```mermaid
+sequenceDiagram
+  actor You
+  participant C as Captain
+  participant T as Task thread
+  participant R as Reviewer
+  You->>C: Request
+  C->>T: Brief, new worktree
+  T->>T: Build and prove
+  T->>R: Diff, read only
+  R-->>T: Findings
+  T->>T: One round of fixes
+  T-->>C: Result, evidence, risks
+  C-->>You: Short report, or one decision
+```
+
+## A brief that works
+
+- **Goal:** what is different for the user when it is done.
+- **Known:** what you checked or ruled out, with links instead of retyped text.
+- **Scope:** which files or areas it owns, and what it must leave alone.
+- **Permission:** exactly what it may push, merge, install or delete. Without a line about it, the answer is no.
+- **Done when:** the check or observation that proves it.
+- **Return:** link, commit, evidence and remaining risks.
+- **Role:** "You are a task thread, not a Captain", so that it does the work itself.
+
+## Waiting
+
+Never let an agent wait in a `sleep` loop. It uses up tokens and blocks the thread. T3 Code can wake a thread when a delegate finishes, when a watched pull request changes, or when background work ends. The agent starts the work, asks to be woken, and ends its turn.
+
+Watch for the opposite failure too: a thread that looks busy while nothing happens. A small timer that lists runs without activity for 15 minutes catches most of them.
+
+## Reviews by another provider
+
+The model that wrote a change shares its blind spots with its own review. Send the diff to a model from another provider, read only, with the ticket. One review round and one batch of fixes catch most real problems. More rounds mostly find taste.
+
+## Two phrases
+
+Short commands with a fixed meaning save a lot of explaining:
+
+- **"Full send"**: finish it, review it, file it and merge it once the merge gate holds.
+- **"Full stop"**: the same work, but end with an open pull request that a person merges.
+
+Their exact meaning is in [the delivery reference](../skills/pr-lead/references/delivery.md).
+
+## Cleaning up
+
+Finished threads get *settled*, which hides them and lets T3 Code remove their worktrees by your storage rules. Settle a thread only when its run has ended, nobody waits on it, and its worktree holds no uncommitted or unpushed work.

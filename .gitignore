@@ -1,0 +1,10 @@
+# Scratch and private notes never belong in a public repository.
+.local/
+.env
+.env.*
+*.pem
+*.key
+*.token
+*.secret
+node_modules/
+__pycache__/
