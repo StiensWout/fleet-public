@@ -4,7 +4,7 @@
 
 **The server (basalt)** is the only machine that has to stay on. It runs T3 Code as a background service, so threads outlive any client. Repositories, worktrees and agent CLIs are all on it, and so are the provider logins. It also manages the other machines: agents work through their runbooks from here.
 
-**The Mac (juniper)** exists because Apple's tools only run on macOS. It is also a person's daily machine, so agents get a standard account without admin rights. T3 Code on the server lists the Mac as a *device host*, which puts its simulators in the Device panel. Source stays on the server and is mirrored to the Mac for each build.
+**The Mac (juniper)** exists because Apple's tools only run on macOS. It is also your daily machine, so agents get a standard account without admin rights. T3 Code on the server lists the Mac as a *device host*, which puts its simulators in the Device panel. Source stays on the server and is mirrored to the Mac for each build.
 
 **The laptop (heron)** and phones are clients. They hold nothing the setup needs, so losing one costs a sign-in and no work.
 
@@ -34,7 +34,7 @@ Giving `agents` passwordless `sudo` makes the server easier to manage and remove
 - **Provider logins** exist on the server only, made with each provider's own login command. Never copy a login file to a second machine: both sides refresh the same token and sign each other out. Check each provider's terms before you share or automate an account.
 - **Secrets** live in a password manager with a machine account. The repository holds their names, never their values. See [secrets](#secrets).
 - **Someone else's code** never runs on the server. A pull request from a stranger can run its own install scripts, tests and Git hooks. Read the diff first, turn hooks off, and use a throwaway VM that holds none of your logins.
-- **The owner's Mac session** is off limits to agents, and so is every client machine.
+- **Your own session on the Mac** is off limits to agents, and so is every client machine.
 
 ## Secrets
 

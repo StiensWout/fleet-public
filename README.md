@@ -1,24 +1,24 @@
 # fleet-public
 
-A showcase of one way to run [T3 Code](https://github.com/pingdotgg/t3code) across several machines, with coding agents doing most of the work and one person deciding.
+This is how I run [T3 Code](https://github.com/pingdotgg/t3code) across my machines. Coding agents do most of the work, and I make the decisions.
 
-**Adapt, don't copy.** This is a trimmed, rewritten version of a private setup and mirrors the author's real one only loosely. The machine names, users and layouts are made up. Read it for the ideas, take the parts that fit, and change the rest. Nothing here installs itself, and the runbooks have not been run end to end in this rewritten form, so read each step before you let an agent run it.
+**Adapt it, don't copy it.** My real setup is private, so this is a trimmed version with made-up machine names, and some details differ from what I run. I haven't run these runbooks from start to finish in this form, so read a step before you let an agent loose on it. Take what's useful and change the rest.
 
 ## The idea in one minute
 
-- **One always-on Linux server runs everything.** T3 Code, the agents, the repositories and the worktrees live there. Close your laptop and the work goes on.
-- **Your other devices are clients.** They open the server's T3 Code over a private network. They hold no provider logins and no checkouts.
-- **A Mac joins as a device host.** Agents on the server reach it over SSH for Xcode builds and simulators, in an account of their own.
-- **Machines are described as runbooks.** Each step has a check, an action and a verification, so an agent can work through it and safely start again.
-- **Skills carry the working habits.** Every agent, from any provider, gets the same instructions and the same skills from one repository.
-- **A coordinator thread keeps the overview.** You talk to one "Captain" per project. It hands each task to a thread of its own and brings back results and decisions.
+- **One Linux server is always on and runs everything.** T3 Code, the agents, my repositories and the worktrees all live there. I can close my laptop and the work goes on.
+- **My other devices are just clients.** They open T3 Code on the server over Tailscale, at home or away. They have no provider logins and no checkouts.
+- **My Mac helps out with Apple work.** Agents on the server reach it over SSH for Xcode builds and simulators. They have their own account there, so they stay out of my way.
+- **Every machine has a runbook.** Each step has a check, an action and a verification, so an agent can work through it and safely start again.
+- **Skills hold the way I like to work.** Every agent gets the same instructions and skills from one repository, whichever provider it comes from.
+- **I talk to one "Captain" thread per project.** It gives each task its own thread and comes back to me with results and decisions.
 
 ```mermaid
 flowchart LR
   subgraph clients [Clients]
     heron[heron<br/>laptop]
     phone[phone]
-    juniperUser[juniper<br/>owner's account]
+    juniperUser[juniper<br/>my own account]
   end
   subgraph server [basalt, Linux server]
     t3[T3 Code]
@@ -32,18 +32,20 @@ flowchart LR
     builder[builder account<br/>Xcode and simulators]
   end
   vm[Throwaway VMs<br/>heavy or untrusted work]
-  clients -- private network --> t3
+  clients -- Tailscale --> t3
   tasks -- SSH --> builder
   tasks --> vm
 ```
 
-## The example machines
+## The machines
+
+The names are made up, the roles are real.
 
 | Name | What it is | Job |
 | --- | --- | --- |
 | [basalt](hosts/basalt/RUNBOOK.md) | Linux server | Runs T3 Code and every agent, and manages the others |
-| [juniper](hosts/juniper/RUNBOOK.md) | Desktop Mac, also someone's daily machine | Builds and tests Apple apps in a separate agent account |
-| [heron](hosts/heron/RUNBOOK.md) | Laptop | Client only; agents never touch it |
+| [juniper](hosts/juniper/RUNBOOK.md) | Desktop Mac, also my daily machine | Agents build and test Apple apps on it, in their own account |
+| [heron](hosts/heron/RUNBOOK.md) | Laptop | Client only, agents never touch it |
 
 ## Where to start
 
@@ -59,20 +61,20 @@ flowchart LR
 | --- | --- |
 | `docs/` | The concepts |
 | `hosts/<machine>/` | A runbook per machine: target state, steps and status |
-| `skills/` | The skills every agent gets |
+| `skills/` | The skills all my agents get |
 | `examples/` | An agents file, a project table and a machine log to adapt |
 | `bin/` | Three small helpers that work as they are |
 | `tests/` | Tests for those helpers |
 
-Skills and runbooks also name helpers that are **not** in this repository, because they depend on your hardware and services. [docs/helpers.md](docs/helpers.md) describes what each one must do, so you can write your own or ask an agent to.
+The skills and runbooks also mention helpers that I left out, because they depend on your own hardware and services. [docs/helpers.md](docs/helpers.md) says what each one has to do, so you can write your own or ask an agent to.
 
-## If you only take five things
+## If you only take five things from this
 
 1. Run agents on a machine that stays on, under a user that cannot touch your personal account.
 2. Give every task its own thread and its own Git worktree.
 3. Write machine changes as check, do, verify, and keep them in Git.
 4. Queue heavy commands. A dozen agents running a full test suite at once will take the server down.
-5. Keep deletions, credentials, live data and merges behind a person's explicit yes.
+5. Let agents ask you before they delete, merge, or touch credentials and live data.
 
 ## License
 

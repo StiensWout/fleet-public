@@ -1,6 +1,6 @@
 # 04 Build jobs
 
-The owner is working on this Mac, so agents take turns and stay in the background.
+You work on this Mac too, so agents take turns and stay in the background.
 
 ## 04.1 One build at a time
 

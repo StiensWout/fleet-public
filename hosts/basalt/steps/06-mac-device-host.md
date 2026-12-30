@@ -17,7 +17,7 @@ ssh-keygen -t ed25519 -N "" -C "agents@basalt for juniper" -f ~/.ssh/juniper_ed2
 
 **Check:** `ssh -o BatchMode=yes juniper true` exits 0 → skip to Verify.
 
-**Do:** put the host key that the owner read from the Mac's own screen (juniper 01.5) in `~/.ssh/juniper.known_hosts`, as `juniper ssh-ed25519 <key>`. Then add to `~/.ssh/config`:
+**Do:** put the host key that you read from the Mac's own screen (juniper 01.5) in `~/.ssh/juniper.known_hosts`, as `juniper ssh-ed25519 <key>`. Then add to `~/.ssh/config`:
 ```
 Host juniper
   User builder
@@ -36,4 +36,4 @@ Host juniper
 
 **Do:** add an SSH device host with the target `juniper` in T3 Code's settings. T3 Code installs its device tools in `builder`'s home by itself.
 
-**Verify:** `device_open` on a simulator and `device_screenshot` return a real picture, and nothing appears on the owner's screen. Close it with `device_close` and `shutdown: true`.
+**Verify:** `device_open` on a simulator and `device_screenshot` return a real picture, and nothing appears on your own screen there. Close it with `device_close` and `shutdown: true`.

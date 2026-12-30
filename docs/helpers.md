@@ -22,7 +22,7 @@ The skills name these. They depend on your hardware and services, so here is wha
 | `rig-winvm` | Starts a Windows VM from a read-only base image, copies files, runs PowerShell with its real exit code, and throws the VM away |
 | `rig-android` | Runs Gradle with the right SDK and installs an APK on the shared emulator |
 | `rig-mac` | Mirrors the current checkout to the Mac, runs a command there with its real exit code, forwards ports and takes screenshots |
-| `rig-mac-job` | On the Mac: runs one build at a time at low priority, so that the owner's work stays smooth |
+| `rig-mac-job` | On the Mac: runs one build at a time at low priority, so that your own work stays smooth |
 | `rig-mac-device` | On the Mac: a queue for the simulator, first come, first served |
 | `rig-vm` | Gives a throwaway cloud VM with a commit checked out, runs a command there and brings files back. `--untrusted` gives one without any login |
 | `rig-chart` | Draws a chart or diagram from a data file in one house style |

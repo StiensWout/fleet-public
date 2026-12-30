@@ -1,10 +1,10 @@
 # juniper
 
-An example desktop Mac that is someone's daily machine. Agents build, test and screenshot Apple apps on it from [basalt](../basalt/RUNBOOK.md), in an account of their own, without interrupting the owner.
+A desktop Mac that is also your daily machine. Agents build, test and screenshot Apple apps on it from [basalt](../basalt/RUNBOOK.md), in an account of their own, without interrupting you.
 
 ## Target state
 
-- FileVault on, and the owner as the only admin
+- FileVault on, and your account as the only admin
 - A standard `builder` account without admin rights, reachable by SSH key from basalt only
 - On the private network from startup, before anyone logs in
 - Awake while the display sleeps

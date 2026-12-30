@@ -14,7 +14,7 @@ sudo dseditgroup -o edit -a builder -t user _developer
 
 ## 03.2 Node and build tools
 
-Homebrew belongs to the owner, so `builder` can use its tools and cannot install more. Install Node inside `builder`'s home. Commands over SSH read only `~/.zshenv`, so set the path there:
+Homebrew belongs to your account, so `builder` can use its tools and cannot install more. Install Node inside `builder`'s home. Commands over SSH read only `~/.zshenv`, so set the path there:
 
 ```bash
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
