@@ -9,6 +9,8 @@ You own the result. Helpers build, review and measure from short briefs. Follow 
 
 Give a helper the path of its brief, the ticket, the acceptance criteria, the checkout, and the base and head commits. Helpers that edit share your worktree and take turns. Reviewers get a worktree of their own at the committed head. Replace a helper that shows no activity for 15 minutes.
 
+Run whole suites, benchmarks and the app itself on boat.dev. Keep one VM for the pull request, give its ID to the helpers that need it, and delete it when the last check is done.
+
 ## 1. Build
 
 Rebase on the latest default branch. Turn each acceptance criterion into a command or observation that will prove it. For a bug, first see it fail.

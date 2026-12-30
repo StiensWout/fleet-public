@@ -24,7 +24,7 @@ The skills name these. They depend on your hardware and services, so here is wha
 | `rig-mac` | Mirrors the current checkout to the Mac, runs a command there with its real exit code, forwards ports and takes screenshots |
 | `rig-mac-job` | On the Mac: runs one build at a time at low priority, so that your own work stays smooth |
 | `rig-mac-device` | On the Mac: a queue for the simulator, first come, first served |
-| `rig-vm` | Gives a throwaway cloud VM with a commit checked out, runs a command there and brings files back. `--untrusted` gives one without any login |
+| `rig-vm` | A wrapper around [boat.dev](https://boat.dev). Gives a VM with a commit checked out, runs a command there and brings files back. `--untrusted` gives one without any login |
 | `rig-chart` | Draws a chart or diagram from a data file in one house style |
 
 ## What makes a good helper

@@ -9,6 +9,7 @@ This is how I run [T3 Code](https://github.com/pingdotgg/t3code) across my machi
 - **One Linux server is always on and runs everything.** T3 Code, the agents, my repositories and the worktrees all live there. I can close my laptop and the work goes on.
 - **My other devices are just clients.** They open T3 Code on the server over Tailscale, at home or away. They have no provider logins and no checkouts.
 - **My Mac helps out with Apple work.** Agents on the server reach it over SSH for Xcode builds and simulators. They have their own account there, so they stay out of my way.
+- **The heavy and risky work goes to [boat.dev](https://boat.dev).** Whole test suites, benchmarks, running the app, and code from people I don't know all get a cloud VM there. Only the results, logs and screenshots come back, so none of it can take my server down.
 - **Every machine has a runbook.** Each step has a check, an action and a verification, so an agent can work through it and safely start again.
 - **Skills hold the way I like to work.** Every agent gets the same instructions and skills from one repository, whichever provider it comes from.
 - **I talk to one "Captain" thread per project.** It gives each task its own thread and comes back to me with results and decisions.
@@ -31,10 +32,15 @@ flowchart LR
   subgraph mac [juniper, Mac]
     builder[builder account<br/>Xcode and simulators]
   end
-  vm[Throwaway VMs<br/>heavy or untrusted work]
+  subgraph boat [boat.dev, cloud VMs]
+    untrusted[VM without my logins<br/>code from strangers]
+    trusted[VM for my own code<br/>full suites, benchmarks, app runs]
+  end
   clients -- Tailscale --> t3
   tasks -- SSH --> builder
-  tasks --> vm
+  tasks -- pull requests to check --> untrusted
+  tasks -- my own changes --> trusted
+  factory --> trusted
 ```
 
 ## The machines
@@ -73,7 +79,7 @@ The skills and runbooks also mention helpers that I left out, because they depen
 1. Run agents on a machine that stays on, under a user that cannot touch your personal account.
 2. Give every task its own thread and its own Git worktree.
 3. Write machine changes as check, do, verify, and keep them in Git.
-4. Queue heavy commands. A dozen agents running a full test suite at once will take the server down.
+4. Queue heavy commands. A dozen agents running builds and tests at once will take the server down.
 5. Let agents ask you before they delete, merge, or touch credentials and live data.
 
 ## License

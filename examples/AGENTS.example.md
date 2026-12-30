@@ -17,8 +17,9 @@
 # On the server
 
 - Every task has its own worktree. Put scratch files in its `.local` folder, not in `/tmp`.
-- Run heavy commands (whole test suites, builds, browser tests) as `rig-run -- <command>`. It waits for its turn, so give it a long time limit.
-- Never run someone else's code here, also when it was copied into our files. Use a throwaway VM without logins.
+- Run heavy commands (builds, larger test runs) as `rig-run -- <command>`. It waits for its turn, so give it a long time limit.
+- Benchmarks, and anything that starts the app or a browser for longer, run on boat.dev.
+- Never run someone else's code here, also when it was copied into our files. Use a boat.dev VM without logins: `boat run --no-env`.
 - Before you report, stop the servers, VMs and emulators you started. Stop them by process ID; a name pattern also hits other agents' processes.
 - Secrets and command output can end up in logs. Never print a secret, and never send private output to an outside service.
 

@@ -36,4 +36,4 @@ It can run its own code through hooks, install scripts and tests.
 
 - Turn hooks off for each Git command: `git -c core.hooksPath=/dev/null ...`
 - Read the diff before you run anything.
-- Install and test it only on a throwaway VM without logins (`rig-vm --untrusted`). A normal T3 Code worktree thread would run its install script on the server.
+- Install and test it only on a boat.dev VM without logins (`rig-vm --untrusted`). A normal T3 Code worktree thread would run its install script on the server.

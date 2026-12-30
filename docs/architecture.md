@@ -17,6 +17,27 @@ A client can hold several routes to the same T3 Code environment and uses the fi
 
 T3 Code itself listens on the loopback address only. A proxy (`tailscale serve` in [the example](../hosts/basalt/steps/05-client-routes.md)) puts HTTPS in front of it, and no port is open to the internet.
 
+## Where boat.dev fits
+
+[boat.dev](https://boat.dev) rents Linux VMs for agents. It is the place for work that is too heavy or too risky for the server:
+
+| Work | Where it runs |
+| --- | --- |
+| Editing, Git, the tests beside a change | The server |
+| Whole test suites, benchmarks, running the app for a screenshot | A boat.dev VM |
+| Installing or running someone else's code | A boat.dev VM without your logins |
+| Xcode and iOS simulators | The Mac |
+
+The agent stays on the server and sends only a command to the VM. The code goes there, and results, logs and screenshots come back. For a single command:
+
+```bash
+boat run --push . -- sh -c 'pnpm install --frozen-lockfile && pnpm test'
+```
+
+This starts a new VM, copies the checkout, runs the command, deletes the VM and returns the command's exit status. It copies the files without the Git history, so a check that compares with main needs a clone on the VM instead. For someone else's code, add `--no-env`, so that none of your stored secrets are in the VM. Turning Git hooks off and reading the diff first still apply.
+
+For a whole pull request, keep one VM until it is filed instead of a new one per command. Dependencies are then installed once. VMs cost money while they run, so stop them when the work is done.
+
 ## Users
 
 | User | Machine | Can do |
@@ -33,7 +54,7 @@ Giving `agents` passwordless `sudo` makes the server easier to manage and remove
 
 - **Provider logins** exist on the server only, made with each provider's own login command. Never copy a login file to a second machine: both sides refresh the same token and sign each other out. Check each provider's terms before you share or automate an account.
 - **Secrets** live in a password manager with a machine account. The repository holds their names, never their values. See [secrets](#secrets).
-- **Someone else's code** never runs on the server. A pull request from a stranger can run its own install scripts, tests and Git hooks. Read the diff first, turn hooks off, and use a throwaway VM that holds none of your logins.
+- **Someone else's code** never runs on the server. A pull request from a stranger can run its own install scripts, tests and Git hooks. Read the diff first, turn hooks off, and use a [boat.dev VM](#where-boatdev-fits) that holds none of your logins.
 - **Your own session on the Mac** is off limits to agents, and so is every client machine.
 
 ## Secrets
@@ -53,6 +74,6 @@ Memory runs out before anything else does. Three layers help, from cheap to thor
 
 1. A queue for heavy commands. [`bin/rig-run`](../bin/rig-run) is a small one.
 2. A memory cap per agent session, so a runaway command ends itself and not its neighbours ([step 04.4](../hosts/basalt/steps/04-t3-code.md#044-cap-one-agent-session)).
-3. Throwaway VMs for whole suites, benchmarks and anything that starts the app.
+3. [boat.dev](#where-boatdev-fits) for whole suites, benchmarks and anything that starts the app.
 
 T3 Code also has `t3 service protect`, which makes the kernel kill the T3 Code server late when memory runs out.
