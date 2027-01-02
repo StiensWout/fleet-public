@@ -22,7 +22,7 @@ All five hold for the commit you are about to merge. Read the head again right b
 ## Pull requests
 
 - Describe the problem as the user met it, then the fix, then how you proved it.
-- A change that people can see has before and after pictures in the description when you open the pull request, drafts and delegated work included, reverts excepted. If you cannot take them, do not open it: tell whoever gave you the task.
+- A change that people can see on screen has before and after pictures, or a short video for motion or timing, in the description when you open the pull request, drafts and delegated work included, reverts excepted. Each pair must show its difference at a glance: crop it, or leave it out. If you cannot take them, do not open it: tell whoever gave you the task.
 - Say which model and tool did the work, and credit each model in the commit with a `Co-authored-by` line.
 - Read the title, text, commits and attachments for secrets and private details before you push. You cannot take a push back.
 - Do not force-push after filing. Reviewers lose their place.
