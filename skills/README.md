@@ -4,7 +4,6 @@ A skill is a folder with a `SKILL.md`. An agent sees its name and description in
 
 | Skill | For |
 | --- | --- |
-| [project-captain](project-captain/SKILL.md) | The coordinator thread of a project |
 | [planning](planning/SKILL.md) | From an idea to tickets that are ready to build |
 | [pr-lead](pr-lead/SKILL.md) | One pull request from build to filing, with briefs for its helpers |
 | [full-stop](full-stop/SKILL.md) | "Take this to an open pull request, and do not merge it" |

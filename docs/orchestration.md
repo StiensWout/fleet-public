@@ -6,14 +6,14 @@ The goal is that you can hand over five things in five minutes, walk away, and c
 
 | Kind | Who starts it | Purpose |
 | --- | --- | --- |
-| Captain (`CPTN`) | You, once per project | Holds the overview. Plans, delegates and reports. Edits nothing |
-| Task thread | The Captain, or you | One task in one worktree. Shows up in the project's group |
+| Native T3 Captain | You, once for all projects | Holds the overview. Plans, delegates and reports. Edits nothing |
+| Task thread | The native T3 Captain, or you | One task in one worktree, in the project it belongs to |
 | Delegate or subagent | A task thread | One bounded job for its parent: a review, a search, a fix |
 | Workflow run | You or a schedule | Fixed steps with agents inside some of them. See [the factory](factory.md) |
 
 ```mermaid
 flowchart TD
-  you([You]) --> captain[Captain]
+  you([You]) --> captain[Native T3 Captain]
   you -- small change --> direct[Task thread]
   you -- unattended work --> run[Workflow run]
   captain --> a[Task thread<br/>feature]
@@ -24,24 +24,24 @@ flowchart TD
   run --> steps[Agent steps<br/>and code steps]
 ```
 
-Use the lightest kind that works. For one small change, skip the Captain and open a thread.
+Use the lightest kind that works. For one small change, skip the native T3 Captain and open a thread.
 
-## The Captain
+## The native T3 Captain
 
-A Captain is an ordinary top-level T3 Code thread titled `CPTN`. Agents recognize the role from the title and load the [`project-captain`](../skills/project-captain/SKILL.md) skill. Three rules make it work:
+Captains are built into T3 Code. Turn on **T3 Captains** under Labs in the settings, then choose **Make captain** in a thread's menu. T3 Code gives that thread its instructions, so you need no skill, special title or line in your agents file. I use one for all my projects. Three things make it work:
 
-1. **It never edits.** A coordinator that starts fixing things fills its context with details and loses the overview.
+1. **It never does the work itself.** A Captain that starts fixing things fills its context with details and loses the overview.
 2. **It gives every task a complete brief.** The new thread knows nothing except what the brief says.
-3. **It protects your attention.** Task threads write to it only for a decision, a blocker, something ready to test, or the final result.
+3. **It protects your attention.** T3 Code wakes it when a task thread finishes or asks something. It writes to you only for a result, a decision or something urgent.
 
-A Captain's context fills up in time. Because the facts live in Git, pull requests and the task threads, you can settle it and start a new `CPTN` that reads itself in.
+You can also move a thread you started yourself to it, and take it back later.
 
 ## Life of a task
 
 ```mermaid
 sequenceDiagram
   actor You
-  participant C as Captain
+  participant C as Native T3 Captain
   participant T as Task thread
   participant R as Reviewer
   You->>C: Request
@@ -62,7 +62,6 @@ sequenceDiagram
 - **Permission:** exactly what it may push, merge, install or delete. Without a line about it, the answer is no.
 - **Done when:** the check or observation that proves it.
 - **Return:** link, commit, evidence and remaining risks.
-- **Role:** "You are a task thread, not a Captain", so that it does the work itself.
 
 ## Who answers a question
 
@@ -72,7 +71,7 @@ A question goes up one level at a time and stops at the first one who can really
 flowchart LR
   helper[Subagent<br/>is stuck] --> task{Task thread<br/>knows?}
   task -- yes --> back[Answer goes back,<br/>work goes on]
-  task -- no --> captain{Captain can<br/>check the facts?}
+  task -- no --> captain{Native T3 Captain<br/>knows?}
   captain -- yes --> back
   captain -- no, or it needs<br/>permission --> you[You decide]
   you --> back

@@ -12,7 +12,7 @@ This is how I run [T3 Code](https://github.com/pingdotgg/t3code) across my machi
 - **The heavy and risky work goes to [boat.dev](https://boat.dev).** Whole test suites, benchmarks, running the app, and code from people I don't know all get a cloud VM there. Only the results, logs and screenshots come back, so none of it can take my server down.
 - **Every machine has a runbook.** Each step has a check, an action and a verification, so an agent can work through it and safely start again.
 - **Skills hold the way I like to work.** Every agent gets the same instructions and skills from one repository, whichever provider it comes from.
-- **I talk to one "Captain" thread per project.** It gives each task its own thread and comes back to me with results and decisions.
+- **I talk to one thread, the native T3 Captain.** It is a T3 Code feature and covers all my projects. It gives each task its own thread and comes back to me with results and decisions.
 
 ```mermaid
 flowchart LR
@@ -23,7 +23,7 @@ flowchart LR
   end
   subgraph server [Linux server]
     t3[T3 Code]
-    captain[Captain thread]
+    captain[Native T3 Captain<br/>one for all projects]
     tasks[Task threads<br/>one worktree each]
     factory[T3 Code workflows]
     t3 --> captain --> tasks
@@ -47,7 +47,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  ask([I ask for something]) --> captain[Captain writes a brief]
+  ask([I ask for something]) --> captain[Native T3 Captain<br/>writes a brief]
   captain --> build[Task thread builds and tests<br/>in its own worktree]
   build --> review[A model from another provider reviews it]
   review -- real problems --> fix[Fix them once]
@@ -71,7 +71,7 @@ I'm in it at the start and at the end. In between, I only hear from an agent whe
 ## Where to start
 
 1. [How the machines fit together](docs/architecture.md): roles, routes, trust boundaries and why.
-2. [Orchestration](docs/orchestration.md): the Captain, delegated threads, and how work comes back.
+2. [Orchestration](docs/orchestration.md): the native T3 Captain, delegated threads, and how work comes back.
 3. [The factory](docs/factory.md): unattended work with T3 Code workflows, and [examples you can start from](examples/workflows/README.md).
 4. [How to add a machine](HOW_TO_ADD_A_MACHINE.md): the short runbook for anything new.
 5. [Skills](skills/README.md) and an [example agents file](examples/AGENTS.example.md).

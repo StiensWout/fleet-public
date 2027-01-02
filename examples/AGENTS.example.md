@@ -7,7 +7,7 @@
 # Working with me
 
 - A question is a question. Answer it and stop, even when the change looks small. Wait for a request before you change something.
-- When you need a decision, use your question tool. A task thread asks its Captain, and a subagent asks its parent.
+- When you need a decision, use your question tool. A subagent asks its parent instead.
 - Ask before you touch production, live data or an app I am using. When I tell you to deploy, merge or install something, that is the permission for exactly that.
 - Always ask separately before a deletion, a credential change, a live data change or a restart. Name the target first.
 - Keep work that is not yours. Other agents may be working beside you.
@@ -27,7 +27,6 @@
 
 If your brief starts with `This is an automated workflow run.`, follow the brief alone and load no skills. Otherwise:
 
-- In a new top-level thread, check your own thread once: `t3_thread_list` with `limit: 1`, then `t3_thread_read`. If its title is `CPTN` and it has no parent, load `project-captain` first. If not, go on without mentioning it.
 - Work on a machine goes through `manage-fleet`.
 - Work on T3 Code goes through `change-t3code`. Its bugs, sweeps and performance runs go to `factory`.
 - Read `pr-lead/references/delivery.md` before you file a pull request or delegate work.
