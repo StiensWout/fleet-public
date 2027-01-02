@@ -28,7 +28,7 @@ Use the lightest kind that works. For one small change, skip the native T3 Capta
 
 ## The native T3 Captain
 
-Captains are built into T3 Code. Turn on **T3 Captains** under Labs in the settings, then choose **Make captain** in a thread's menu. T3 Code gives that thread its instructions, so you need no skill, special title or line in your agents file. I use one for all my projects. Three things make it work:
+Captains are built into T3 Code, but they are an early experiment and the setting is hidden on purpose, so you will not see it under Labs by default. Once **T3 Captains** is on, choose **Make captain** in a thread's menu. T3 Code gives that thread its instructions, so you need no skill, special title or line in your agents file. I use one for all my projects. Three things make it work:
 
 1. **It never does the work itself.** A Captain that starts fixing things fills its context with details and loses the overview.
 2. **It gives every task a complete brief.** The new thread knows nothing except what the brief says.
